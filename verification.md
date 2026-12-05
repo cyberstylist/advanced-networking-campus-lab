@@ -9,31 +9,31 @@ Both positive and negative tests will be performed to confirm that authorized ne
 ## 2. Verification Checklist
 
 | Test ID | Test Description | Expected Result | Actual Result | Status |
-|---|---|---|---|---|
-| T01 | Verify OSPF neighbor relationships between the core and building distribution switches. | All three OSPF adjacencies reach the FULL state. | Pending | Not Tested |
-| T02 | Verify the routing tables on the building distribution switches. | Each distribution switch learns the default route through OSPF. | Pending | Not Tested |
-| T03 | Access the simulated external web server at 198.51.100.10 from an internal client. | Connection succeeds using NAT/PAT. | Pending | Not Tested |
-| T04 | Access the public DMZ web server from an external client using 203.0.113.1. | HTTP traffic is forwarded to 10.50.1.242 successfully. | Pending | Not Tested |
-| T05 | Attempt an unsolicited connection from an external client to an internal campus device. | Connection is blocked. | Pending | Not Tested |
-| T06 | Attempt to access an unauthorized port on the firewall's outside address. | Connection is denied. | Pending | Not Tested |
-| T07 | Attempt communication from IT Sandbox VLAN 17 to Administration VLAN 16. | Traffic is blocked by the extended ACL. | Pending | Not Tested |
-| T08 | Attempt communication from IT Sandbox VLAN 17 to an authorized non-Administration destination. | Permitted traffic succeeds. | Pending | Not Tested |
-| T09 | Attempt to initiate communication from a DMZ server to an internal server. | Traffic is blocked by the firewall policy. | Pending | Not Tested |
-| T10 | Attempt to access an approved DMZ service from an internal client. | Authorized service succeeds while unauthorized services are blocked. | Pending | Not Tested |
-| T11 | Attempt SSH management access from the authorized IT management workstation. | SSH connection succeeds. | Pending | Not Tested |
-| T12 | Attempt SSH management access from an unauthorized department or wireless client. | Management access is denied. | Pending | Not Tested |
-| T13 | Request an IPv4 address using DHCP from a departmental client. | Client receives a valid IP address, subnet mask, and default gateway for its VLAN. | Pending | Not Tested |
-| T14 | Verify the IPv4 configuration of a wireless client. | Client receives an address within 10.50.0.0/25 and gateway 10.50.0.1. | Pending | Not Tested |
-| T15 | Connect wireless clients to the campus SSID in different buildings. | Clients successfully connect to VLAN 40 and reach permitted destinations. | Pending | Not Tested |
+| --- | --- | --- | --- | --- |
+| T01 | OSPF neighbor relationships | All three adjacencies reach FULL state. | All three distribution switches reached FULL/DR state. | Passed |
+| T02 | Distribution switch routing tables | All three switches learn the default route through OSPF. | DIST-A, DIST-B, and DIST-C displayed O*E2 default routes. | Passed |
+| T03 | Internal client to external server | Connectivity succeeds through NAT/PAT. | A-CS-PC01 successfully pinged 198.51.100.10 with 0% packet loss on retry. HTTP not separately verified. | Partially Passed |
+| T04 | External client to public DMZ Web server | HTTP connection succeeds. | EXTERNAL-PC successfully loaded the webpage using 203.0.113.5, mapped to 10.50.1.242. | Passed |
+| T05 | External client to internal workstation | Connection fails. | Ping to 10.50.0.131 returned destination host unreachable with 100% packet loss. | Passed |
+| T06 | Unauthorized external port access | Connection is denied. | Telnet to 203.0.113.1 on port 23 timed out. | Passed |
+| T07 | IT Sandbox to Administration | Traffic is blocked. | A-IT-PC01 could not reach 10.50.1.130. Packet loss was 100%. | Passed |
+| T08 | IT Sandbox to permitted destination | Authorized traffic succeeds. | A-IT-PC01 successfully reached 198.51.100.10 with 0% packet loss on retry. | Passed |
+| T09 | DMZ server to internal server | Traffic is blocked. | DMZ-WEB could not ping APP-SERVER-1 at 10.50.1.226. Packet loss was 100%. | Passed |
+| T10 | Internal client to approved DMZ service | Approved services succeed and unauthorized services are blocked. | Internal ping to 10.50.1.242 succeeded, but HTTP access was unsuccessful. Unauthorized service restrictions were not separately verified. | Partially Passed |
+| T11 | Authorized SSH management access | SSH connection succeeds. | KMS-ADMIN at 10.50.1.162 successfully authenticated to CORE-SW. | Passed |
+| T12 | Unauthorized SSH management access | SSH connection is denied. | SSH connection from A-CS-PC01 was refused. | Passed |
+| T13 | Departmental DHCP assignment | Valid IPv4 configuration is assigned. | A-CS-PC01 received 10.50.0.131/26 with gateway 10.50.0.129 through DHCP. | Passed |
+| T14 | Wireless IPv4 configuration | Client receives an address in 10.50.0.0/25. | Wireless clients received 10.50.0.2 and 10.50.0.3 with the correct subnet mask and gateway. | Passed |
+| T15 | Campus wireless connectivity | Wireless clients connect to the common SSID and reach permitted destinations. | Both wireless test devices successfully reached the gateway, application server, and simulated Internet. | Passed |
 
 ## 3. Additional Campus Connectivity Tests
 
 | Test ID | Test Description | Expected Result | Actual Result | Status |
-|---|---|---|---|---|
-| T16 | Verify connectivity between two devices within the same departmental VLAN. | Communication succeeds. | Pending | Not Tested |
-| T17 | Verify authorized inter-VLAN communication within a building. | Communication succeeds through the distribution switch. | Pending | Not Tested |
-| T18 | Verify authorized communication between devices in different buildings. | Communication succeeds through OSPF routing. | Pending | Not Tested |
-| T19 | Access an authorized centralized internal server from a departmental client. | Connection succeeds. | Pending | Not Tested |
+| --- | --- | --- | --- | --- |
+| T16 | Same departmental VLAN communication | Communication succeeds. | A-CS-PC01 successfully pinged A-CS-PC22 at 10.50.0.130 with 0% packet loss. | Passed |
+| T17 | Authorized inter-VLAN communication | Communication succeeds. | A-CS-PC01 successfully reached APP-SERVER-1 in VLAN 20. | Passed |
+| T18 | Inter-building communication | Communication succeeds through OSPF routing. | A-CS-PC01 in Building A successfully reached B-ENG-PC01 at 10.50.0.195 in Building B. | Passed |
+| T19 | Departmental access to centralized server | Connection succeeds. | A-CS-PC01 successfully pinged APP-SERVER-1 at 10.50.1.226 with 0% packet loss. | Passed |
 
 ## 4. Verification Commands
 
@@ -55,43 +55,90 @@ Web browser testing and Packet Tracer Simulation Mode will also be used to verif
 
 ## 5. Evidence Collection
 
-Evidence will be collected during implementation and testing.
+Verification was performed using Cisco Packet Tracer.
+Evidence was collected for the following:
 
-Evidence may include:
+- Completed campus network topology.
+- OSPF neighbor relationships and routing tables.
+- Departmental DHCP assignments.
+- Same-VLAN and inter-VLAN communication.
+- Inter-building connectivity.
+- Wired and wireless Internet connectivity.
+- Wireless access to centralized campus servers.
+- Administrative access to campus servers.
+- External HTTP access to the public DMZ server.
+- IT Sandbox isolation from Administration.
+- External access restrictions.
+- DMZ isolation from internal networks.
+- Authorized and unauthorized SSH management access.
 
-- Screenshots of the completed network topology.
-- VLAN and trunk configuration outputs.
-- OSPF neighbor and routing table outputs.
-- Successful connectivity tests.
-- Blocked unauthorized connectivity tests.
-- DHCP client configurations.
-- Wireless connectivity tests.
-- Firewall and NAT verification outputs.
+Screenshots demonstrate successful connectivity and
+intentionally unsuccessful security tests.
 
-Screenshots and configuration excerpts will be included in the GitHub repository.
+## 6. Packet Tracer Limitations and Outstanding Items
 
-## 6. Packet Tracer Limitations
+Some physical equipment and advanced security features
+cannot be fully evaluated in the simulated environment.
 
-Some physical equipment and advanced security features may not be fully supported in Cisco Packet Tracer.
+- UPS operation and IDS/IPS inspection were not validated.
+- Wireless connectivity was demonstrated, but realistic
+  RF coverage and seamless roaming were not verified.
+- DNS was not implemented. Connectivity testing used
+  IPv4 addresses.
+- Internal HTTP access to the DMZ server was unsuccessful,
+  although ICMP connectivity was successful.
+- Internal Internet connectivity was verified using ICMP,
+  but external HTTP access was not separately verified.
 
-These limitations may include UPS operation, IDS/IPS inspection, wireless roaming, and certain ASA firewall or NAT features.
-
-Any unsupported functionality will be documented rather than reported as successfully tested.
+Unsupported and unverified functionality is not reported
+as successfully tested.
 
 ## 7. Final Verification Summary
 
 Total planned tests: 19
 
-Tests passed: Pending
+- Tests passed: 17
+- Tests partially passed: 2
+- Tests fully failed: 0
+- Tests not attempted: 0
 
-Tests failed: Pending
+The campus network successfully demonstrated core routing,
+departmental connectivity, DHCP, wireless connectivity,
+Internet connectivity, public DMZ access, and management
+access restrictions.
 
-Tests not performed: Pending
+Intentionally unsuccessful connectivity tests produced
+results consistent with the intended security policies.
 
-Final results and any necessary configuration corrections will be documented after implementation.
+The public DMZ Web server was successfully accessed from
+an external client using its translated public IPv4
+address of 203.0.113.5.
+
+Further testing is recommended for internal HTTP access
+to the DMZ and application-level Internet connectivity.
 
 ## 8. AI Assistance
 
 GitHub Copilot assisted in developing the initial verification plan during Interaction 5. The recommendations were reviewed and expanded to include additional campus connectivity tests.
 
 See copilot-design-log.md for additional information.
+
+## 9. Instructor-Required Connectivity Tests
+
+| Test | Actual Result | Status |
+| --- | --- | --- |
+| 1. Department workstation to local gateway | A-CS-PC01 reached 10.50.0.129. | Passed |
+| 2. Department workstation to another building | A-CS-PC01 reached B-ENG-PC01 at 10.50.0.195. | Passed |
+| 3. Department workstation to campus server | A-CS-PC01 reached APP-SERVER-1. | Passed |
+| 4. Wireless client to wireless gateway | Wireless clients reached 10.50.0.1. | Passed |
+| 5. Wireless client to campus server | Wireless clients reached 10.50.1.226. | Passed |
+| 6. Wireless client to simulated Internet | Wireless clients reached 198.51.100.10. | Passed |
+| 7. Administrative workstation to server-room device | A-ADMIN-PC01 reached APP-SERVER-1. | Passed |
+| 8. IT management workstation to infrastructure | KMS-ADMIN successfully connected to CORE-SW using SSH. | Passed |
+| 9. Internal workstation to Internet | A-CS-PC01 reached 198.51.100.10. | Passed |
+| 10. External host to public DMZ Web server | EXTERNAL-PC loaded the webpage at 203.0.113.5. | Passed |
+| 11. External host to internal workstation | Destination unreachable with 100% packet loss. | Passed - Expected Failure |
+| 12. IT Sandbox to prohibited administrative resource | Destination unreachable with 100% packet loss. | Passed - Expected Failure |
+| 13. Inter-building routing | All three OSPF adjacencies reached FULL state, and inter-building communication succeeded. | Passed |
+| 14. DHCP assignment | Departmental and wireless clients received valid IPv4 configurations. | Passed |
+| 15. DNS resolution, if implemented | DNS was not implemented. | Not Applicable |
